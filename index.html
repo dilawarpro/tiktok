@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader (MP4 & MP3)</title>
+
+    <!-- Bootstrap CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome Latest CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Animate CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #a855f7;
+            --accent-color: #ec4899;
+            --gradient-start: #4338ca;
+            --gradient-end: #7e22ce;
+            --button-primary: #8b5cf6;
+            --button-hover: #7c3aed;
+            --button-active: #6d28d9;
+            --input-bg: rgba(255, 255, 255, 0.3);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+            --text-color: #fff;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --toggle-bg: rgba(255, 255, 255, 0.2);
+            --toggle-hover: rgba(255, 255, 255, 0.3);
+            --toggle-clear: rgba(236, 72, 153, 0.4);
+        }
+        
+        body { 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            color: var(--text-color);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(103, 76, 215, 0.4) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.4) 0%, transparent 30%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 50px 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .title-section {
+            text-align: center;
+            margin: 40px 0 60px;
+        }
+        
+        .title-section h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0.8));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+        
+        .title-section h1 span {
+            background: linear-gradient(to right, #fff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .title-section p {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: visible;
+        }
+        
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-color), var(--secondary-color));
+            z-index: 1;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .input-label i {
+            color: var(--accent-color);
+            margin-right: 6px;
+        }
+        
+        .url-input-container {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            padding: 12px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            gap: 15px;
+            overflow: visible;
+        }
+        
+        .url-input-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.1) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(45deg);
+            animation: shine 10s infinite linear;
+            z-index: 0;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+        
+        .input-wrapper {
+            position: relative;
+            flex-grow: 1;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            z-index: 200;
+        }
+        
+        #tiktokUrl {
+            background: var(--input-bg);
+            border: none;
+            color: white;
+            width: 100%;
+            height: 100%;
+            padding: 0 60px 0 20px;
+            font-size: 1.2rem;
+            outline: none;
+            position: relative;
+            z-index: 1;
+            font-weight: 500;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        #tiktokUrl:focus {
+            background: rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1), 0 0 0 3px rgba(255, 255, 255, 0.25);
+        }
+        
+        #tiktokUrl::placeholder {
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+        }
+        
+        .toggle-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--toggle-bg);
+            border: none;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            z-index: 5;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .toggle-btn:hover {
+            background: var(--toggle-hover);
+            color: white;
+            transform: translateY(-50%) scale(1.05);
+        }
+        
+        .toggle-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+        
+        .toggle-btn.paste-mode .paste-icon {
+            display: block;
+        }
+        
+        .toggle-btn.paste-mode .clear-icon {
+            display: none;
+        }
+        
+        .toggle-btn.clear-mode {
+            background: var(--toggle-clear);
+        }
+        
+        .toggle-btn.clear-mode .paste-icon {
+            display: none;
+        }
+        
+        .toggle-btn.clear-mode .clear-icon {
+            display: block;
+        }
+        
+        .toggle-btn.clear-mode:hover {
+            background: var(--error-color);
+        }
+        
+        .download-main-btn {
+            background: var(--button-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 30px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .download-main-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: linear-gradient(45deg, var(--button-primary), var(--accent-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .download-main-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .download-main-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .download-main-btn:active {
+            background: var(--button-active);
+            transform: translateY(-1px);
+        }
+        
+        .download-main-btn i {
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .download-main-btn:hover i {
+            animation: bounce 1s infinite;
+        }
+        
+        .content-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .content-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--secondary-color), var(--accent-color));
+            z-index: 1;
+        }
+        
+        .content-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.2);
+        }
+        
+        .content-header h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .content-header h3 i {
+            color: var(--accent-color);
+        }
+        
+        .content-body {
+            padding: 30px;
+        }
+        
+        .caption-container {
+            position: relative;
+        }
+        
+        #caption {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 16px;
+            padding: 20px;
+            resize: none;
+            width: 100%;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 1.1rem;
+            cursor: pointer;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            z-index: 5;
+        }
+        
+        .copy-btn:hover {
+            background: var(--accent-color);
+            transform: rotate(10deg) scale(1.1);
+        }
+        
+        .copy-caption-btn {
+            background: linear-gradient(45deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            margin-top: 15px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .copy-caption-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, var(--accent-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+        
+        .copy-caption-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .copy-caption-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .copy-caption-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .copy-caption-btn i,
+        .copy-caption-btn span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .btn-icon {
+            font-size: 1.2rem;
+        }
+        
+        .video-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px 0 30px;
+        }
+        
+        #tiktokVideo {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .image-container {
+            padding: 10px 0 30px;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .carousel {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .download-btn {
+            background: var(--button-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 26px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .download-btn:hover {
+            background: var(--button-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .download-btn i {
+            font-size: 1.2rem;
+        }
+        
+        #audioPreview {
+            width: 100%;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .loader {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+        
+        .loader::before, .loader::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: var(--accent-color);
+        }
+        
+        .loader::before {
+            animation: spin 1.5s linear infinite;
+            border-top-color: var(--accent-color);
+        }
+        
+        .loader::after {
+            animation: spin 1s linear infinite;
+            border-top-color: white;
+            border-radius: 50%;
+            top: 10px;
+            left: 10px;
+            width: 40px;
+            height: 40px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeInDown {
+            from { 
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            .title-section h1 {
+                font-size: 3rem;
+            }
+            
+            .url-input-container {
+                flex-direction: column;
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            .input-wrapper {
+                width: 100%;
+            }
+            
+            .download-main-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            #tiktokUrl {
+                padding: 0 60px 0 20px;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .content-header .download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        .url-suggestions {
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 12px;
+            margin-top: 5px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            z-index: 1000;
+            max-height: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .url-suggestions.active {
+            max-height: 156px;
+            opacity: 1;
+            pointer-events: all;
+            display: block;
+        }
+        
+        .suggestion-item {
+            padding: 15px;
+            color: rgba(255, 255, 255, 0.9);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 52px;
+            box-sizing: border-box;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .suggestion-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .suggestion-item i {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+        
+        .suggestion-item .suggestion-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-grow: 1;
+        }
+        
+        .suggestion-item .suggestion-time {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"></div>
+</div>
+
+<div class="main-container">
+    <div class="title-section">
+        <h1 class="animate__animated animate__fadeInDown">TikTok <span>Downloader</span></h1>
+        <p class="animate__animated animate__fadeIn animate__delay-1s">Download videos and audio in highest quality without watermarks</p>
+    </div>
+    
+    <div class="search-section animate__animated animate__fadeIn">
+        <label class="input-label"><i class="fas fa-link"></i> TikTok Video URL</label>
+        <div class="url-input-container">
+            <div class="input-wrapper">
+                <input type="text" id="tiktokUrl" placeholder="Enter TikTok URL here..." autocomplete="off">
+                <button type="button" id="toggleBtn" class="toggle-btn paste-mode" title="Paste from clipboard">
+                    <i class="fas fa-paste paste-icon"></i>
+                    <i class="fas fa-times clear-icon"></i>
+                </button>
+                <div class="url-suggestions" id="urlSuggestions"></div>
+            </div>
+            <button id="fetchBtn" class="download-main-btn" onclick="fetchTikTokData()">
+                <i class="fas fa-download"></i>Download
+            </button>
+        </div>
+    </div>
+    
+    <!-- Caption Section -->
+    <div class="content-section" id="captionCard">
+        <div class="content-header">
+            <h3><i class="fas fa-comment"></i> Caption</h3>
+        </div>
+        <div class="content-body">
+            <div class="caption-container">
+                <textarea id="caption" rows="3" readonly></textarea>
+                <button class="copy-btn" onclick="copyCaption()" title="Copy Caption">
+                    <i class="fas fa-copy"></i>
+                </button>
+                <button class="copy-caption-btn" onclick="copyCaption()">
+                    <i class="fas fa-copy btn-icon"></i>
+                    <span>Copy Caption</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Video Section -->
+    <div class="content-section" id="videoCard">
+        <div class="content-header">
+            <h3><i class="fas fa-video"></i> Video</h3>
+            <button id="downloadMp4Btn" class="download-btn" style="display: none;">
+                <i class="fas fa-download"></i> Download Video
+            </button>
+        </div>
+        <div class="content-body">
+            <div class="video-container">
+                <video id="tiktokVideo" controls style="display: none;"></video>
+            </div>
+            <div class="image-container" id="imageContainer" style="display: none;"></div>
+        </div>
+    </div>
+    
+    <!-- Audio Section -->
+    <div class="content-section" id="audioCard">
+        <div class="content-header">
+            <h3><i class="fas fa-music"></i> Audio</h3>
+            <button id="downloadMp3Btn" class="download-btn" style="display: none;">
+                <i class="fas fa-download"></i> Download MP3
+            </button>
+        </div>
+        <div class="content-body text-center">
+            <audio id="audioPreview" controls style="display: none;"></audio>
+        </div>
+    </div>
+</div>
+
+<script>
+async function fetchTikTokData() {
+    let url = document.getElementById("tiktokUrl").value.trim();
+    if (!url) {
+        showAlert("Please enter a valid TikTok URL!", "error");
+        return;
+    }
+    
+    // Show loading overlay
+    document.getElementById("loadingOverlay").style.display = "flex";
+    
+    // Disable fetch button
+    const fetchBtn = document.getElementById("fetchBtn");
+    fetchBtn.disabled = true;
+    fetchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    try {
+        let apiUrl = `https://www.tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
+        let response = await fetch(apiUrl);
+        let data = await response.json();
+
+        if (data && data.data) {
+            // Show the cards that were previously hidden
+            document.getElementById("captionCard").style.display = "block";
+            document.getElementById("videoCard").style.display = "block";
+            document.getElementById("audioCard").style.display = "block";
+            
+            let videoUrl = data.data.play || data.data.playwm;  // HD first
+            let audioUrl = data.data.music;
+            let musicName = data.data.music_info?.title || "TikTok Audio";
+            let caption = data.data.title || "No caption found.";
+            let images = data.data.images; // For image-based posts
+
+            let videoElement = document.getElementById("tiktokVideo");
+            let imageContainer = document.getElementById("imageContainer");
+            let audioElement = document.getElementById("audioPreview");
+
+            // Handle video or images
+            if (images && images.length > 0) {
+                // Create carousel for multiple images
+                imageContainer.innerHTML = createImageCarousel(images);
+                imageContainer.style.display = "block";
+                videoElement.style.display = "none";
+            } else {
+                videoElement.src = videoUrl;
+                videoElement.style.display = "block";
+                imageContainer.style.display = "none";
+            }
+
+            // Set caption
+            document.getElementById("caption").value = caption;
+
+            // Setup audio preview
+            if (audioUrl) {
+                audioElement.src = audioUrl;
+                audioElement.style.display = "block";
+            }
+
+            // Check for MP3 download issues
+            if (!audioUrl || audioUrl.length < 5) {
+                audioUrl = await getMP3DownloadLink(videoUrl);
+            }
+
+            // Show download buttons
+            let mp4Btn = document.getElementById("downloadMp4Btn");
+            let mp3Btn = document.getElementById("downloadMp3Btn");
+
+            mp4Btn.style.display = videoUrl ? "flex" : "none";
+            mp3Btn.style.display = audioUrl ? "flex" : "none";
+
+            mp4Btn.onclick = () => downloadFile(videoUrl, "TikTok_Video.mp4");
+            mp3Btn.onclick = () => downloadFile(audioUrl, `${musicName.replace(/[^a-zA-Z0-9]/g, '_')}.mp3`);
+
+            showAlert("Content fetched successfully!", "success");
+        } else {
+            showAlert("Failed to fetch content. Please check the URL and try again.", "error");
+        }
+    } catch (error) {
+        console.error(error);
+        showAlert("Error fetching data. Please try again later.", "error");
+    } finally {
+        // Hide loading overlay
+        document.getElementById("loadingOverlay").style.display = "none";
+        
+        // Enable fetch button
+        fetchBtn.disabled = false;
+        fetchBtn.innerHTML = '<i class="fas fa-download"></i> Download';
+    }
+}
+
+function createImageCarousel(images) {
+    if (images.length === 1) {
+        return `<img src="${images[0]}" alt="TikTok Image" class="img-fluid">`;
+    }
+    
+    let carouselHtml = `
+    <div id="tikTokImageCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+    `;
+    
+    // Add indicators
+    images.forEach((_, index) => {
+        carouselHtml += `
+            <button type="button" data-bs-target="#tikTokImageCarousel" 
+                    data-bs-slide-to="${index}" 
+                    ${index === 0 ? 'class="active"' : ''}
+                    aria-label="Slide ${index + 1}"></button>
+        `;
+    });
+    
+    carouselHtml += `
+        </div>
+        <div class="carousel-inner">
+    `;
+    
+    // Add slides
+    images.forEach((img, index) => {
+        carouselHtml += `
+            <div class="carousel-item ${index === 0 ? 'active' : ''}">
+                <img src="${img}" class="d-block img-fluid" alt="TikTok Image ${index + 1}">
+            </div>
+        `;
+    });
+    
+    carouselHtml += `
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#tikTokImageCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#tikTokImageCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+    `;
+    
+    return carouselHtml;
+}
+
+async function getMP3DownloadLink(videoUrl) {
+    try {
+        let mp3Api = `https://api.vevioz.com/api/button/mp3?url=${encodeURIComponent(videoUrl)}`;
+        let response = await fetch(mp3Api);
+        let data = await response.text();
+        let match = data.match(/href="(.*?)"/);
+        return match ? match[1] : null;
+    } catch {
+        return null;
+    }
+}
+
+function copyCaption() {
+    let captionText = document.getElementById("caption");
+    if (!captionText.value) {
+        showAlert("No caption to copy!", "error");
+        return;
+    }
+
+    navigator.clipboard.writeText(captionText.value).then(() => {
+        showAlert("Caption copied to clipboard!", "success");
+        
+        // Add animation to the copy button
+        const copyBtn = document.querySelector('.copy-caption-btn');
+        copyBtn.innerHTML = '<i class="fas fa-check btn-icon"></i><span>Copied!</span>';
+        copyBtn.style.background = 'linear-gradient(45deg, var(--success-color), #4ade80)';
+        
+        setTimeout(() => {
+            copyBtn.innerHTML = '<i class="fas fa-copy btn-icon"></i><span>Copy Caption</span>';
+            copyBtn.style.background = '';
+        }, 2000);
+        
+    }).catch(() => {
+        showAlert("Failed to copy caption!", "error");
+    });
+}
+
+function downloadFile(url, filename) {
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showAlert(`${filename} download started!`, "success");
+}
+
+function showAlert(message, type) {
+    const Toast = Swal.mixin({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
+        customClass: {
+            popup: 'animated fadeInDown'
+        },
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer)
+            toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+    });
+    
+    Toast.fire({
+        icon: type,
+        title: message
+    });
+}
+
+// Combined document ready handler
+document.addEventListener('DOMContentLoaded', function() {
+    const inputField = document.getElementById('tiktokUrl');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const suggestionsContainer = document.getElementById('urlSuggestions');
+    
+    // Set up autocomplete functionality
+    setupAutocomplete();
+    
+    // Function to set up autocomplete
+    function setupAutocomplete() {
+        // Load previous URLs from localStorage
+        let previousUrls = JSON.parse(localStorage.getItem('tiktokUrls') || '[]');
+        
+        // Event listener for input changes
+        inputField.addEventListener('input', function() {
+            const value = this.value.trim();
+            
+            if (value.length > 0) {
+                // Filter previous URLs that match the current input
+                const matches = previousUrls.filter(item => 
+                    item.url.toLowerCase().includes(value.toLowerCase())
+                );
+                
+                // Display suggestions
+                if (matches.length > 0) {
+                    showSuggestions(matches);
+                } else {
+                    hideSuggestions();
+                }
+            } else {
+                hideSuggestions();
+            }
+            
+            // Update toggle button state
+            updateToggleButton();
+        });
+        
+        // Additional event listeners for the input field
+        inputField.addEventListener('change', updateToggleButton);
+        inputField.addEventListener('paste', function() {
+            setTimeout(() => {
+                updateToggleButton();
+                
+                // Check for suggestions after paste
+                const value = inputField.value.trim();
+                if (value.length > 0) {
+                    const matches = previousUrls.filter(item => 
+                        item.url.toLowerCase().includes(value.toLowerCase())
+                    );
+                    
+                    if (matches.length > 0) {
+                        showSuggestions(matches);
+                    }
+                }
+            }, 10);
+        });
+        
+        // Event listener for input focus
+        inputField.addEventListener('focus', function() {
+            const value = this.value.trim();
+            
+            // Show all previous URLs if input is empty
+            if (value.length === 0 && previousUrls.length > 0) {
+                showSuggestions(previousUrls);
+            }
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!inputField.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                hideSuggestions();
+            }
+        });
+    }
+    
+    // Function to show suggestions
+    function showSuggestions(matches) {
+        // Clear previous suggestions
+        suggestionsContainer.innerHTML = '';
+        
+        // Add new suggestions (limit to 3)
+        matches.slice(0, 3).forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'suggestion-item';
+            
+            const timeAgo = getTimeAgo(new Date(item.timestamp));
+            
+            div.innerHTML = `
+                <i class="fas fa-history"></i>
+                <span class="suggestion-text">${item.url}</span>
+                <span class="suggestion-time">${timeAgo}</span>
+            `;
+            
+            div.addEventListener('click', function() {
+                inputField.value = item.url;
+                hideSuggestions();
+                updateToggleButton();
+                // Focus on the download button after selecting a suggestion
+                document.getElementById('fetchBtn').focus();
+            });
+            
+            suggestionsContainer.appendChild(div);
+        });
+        
+        // Show suggestions container
+        suggestionsContainer.classList.add('active');
+        
+        // Make sure suggestions are visible and positioned correctly
+        suggestionsContainer.style.display = 'block';
+        const inputRect = inputField.getBoundingClientRect();
+        const offset = inputField.offsetHeight + 5;
+        
+        // Ensure suggestions are positioned correctly
+        suggestionsContainer.style.width = inputField.offsetWidth + 'px';
+    }
+    
+    // Function to hide suggestions
+    function hideSuggestions() {
+        suggestionsContainer.classList.remove('active');
+        setTimeout(() => {
+            suggestionsContainer.style.display = 'none';
+        }, 300); // Wait for transition to complete
+    }
+    
+    // Function to calculate time ago
+    function getTimeAgo(date) {
+        const seconds = Math.floor((new Date() - date) / 1000);
+        
+        let interval = Math.floor(seconds / 31536000);
+        if (interval > 1) return interval + ' years ago';
+        if (interval === 1) return '1 year ago';
+        
+        interval = Math.floor(seconds / 2592000);
+        if (interval > 1) return interval + ' months ago';
+        if (interval === 1) return '1 month ago';
+        
+        interval = Math.floor(seconds / 86400);
+        if (interval > 1) return interval + ' days ago';
+        if (interval === 1) return '1 day ago';
+        
+        interval = Math.floor(seconds / 3600);
+        if (interval > 1) return interval + ' hours ago';
+        if (interval === 1) return '1 hour ago';
+        
+        interval = Math.floor(seconds / 60);
+        if (interval > 1) return interval + ' minutes ago';
+        if (interval === 1) return '1 minute ago';
+        
+        return 'just now';
+    }
+    
+    // Function to save URL to history
+    function saveUrlToHistory(url) {
+        // Load previous URLs
+        let previousUrls = JSON.parse(localStorage.getItem('tiktokUrls') || '[]');
+        
+        // Remove duplicate if exists
+        previousUrls = previousUrls.filter(item => item.url !== url);
+        
+        // Add new URL to beginning of array
+        previousUrls.unshift({
+            url: url,
+            timestamp: new Date().toISOString()
+        });
+        
+        // Keep only last 10 URLs
+        previousUrls = previousUrls.slice(0, 10);
+        
+        // Save back to localStorage
+        localStorage.setItem('tiktokUrls', JSON.stringify(previousUrls));
+    }
+    
+    // Modify the fetchTikTokData function to save URL
+    const originalFetchTikTok = window.fetchTikTokData;
+    window.fetchTikTokData = function() {
+        const url = inputField.value.trim();
+        if (url) {
+            saveUrlToHistory(url);
+        }
+        return originalFetchTikTok();
+    };
+    
+    // Function to toggle between paste and clear modes
+    function updateToggleButton() {
+        if (inputField.value.trim() !== '') {
+            toggleBtn.classList.remove('paste-mode');
+            toggleBtn.classList.add('clear-mode');
+            toggleBtn.setAttribute('title', 'Clear input');
+        } else {
+            toggleBtn.classList.add('paste-mode');
+            toggleBtn.classList.remove('clear-mode');
+            toggleBtn.setAttribute('title', 'Paste from clipboard');
+        }
+    }
+    
+    // Toggle button functionality
+    toggleBtn.addEventListener('click', async function() {
+        if (toggleBtn.classList.contains('paste-mode')) {
+            // Paste mode - paste from clipboard
+            try {
+                const text = await navigator.clipboard.readText();
+                inputField.value = text;
+                updateToggleButton();
+                showAlert("URL pasted successfully!", "success");
+                
+                // Apply a quick animation
+                this.classList.add('animate__animated', 'animate__pulse');
+                setTimeout(() => {
+                    this.classList.remove('animate__animated', 'animate__pulse');
+                }, 500);
+                
+                // Focus on download button if text is pasted
+                if (text.trim() !== '') {
+                    document.getElementById('fetchBtn').focus();
+                }
+            } catch (err) {
+                showAlert("Could not read clipboard. Please paste manually.", "error");
+            }
+        } else {
+            // Clear mode - clear the input
+            inputField.value = '';
+            updateToggleButton();
+            inputField.focus();
+            showAlert("Input cleared", "info");
+        }
+    });
+    
+    // Add wave animation to buttons
+    document.querySelectorAll('.download-main-btn').forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.classList.add('animate__animated', 'animate__pulse');
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.classList.remove('animate__animated', 'animate__pulse');
+        });
+    });
+    
+    // Check if Clipboard API is supported
+    if (!navigator.clipboard) {
+        toggleBtn.style.display = 'none';
+        showAlert("Clipboard access is not available in your browser.", "warning");
+    }
+    
+    // Add some initial animations
+    setTimeout(() => {
+        document.querySelector('.search-section').classList.add('animate__animated', 'animate__pulse');
+        setTimeout(() => {
+            document.querySelector('.search-section').classList.remove('animate__animated', 'animate__pulse');
+        }, 1000);
+    }, 1500);
+});
+
+// Enter key to search
+document.getElementById("tiktokUrl").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        fetchTikTokData();
+    }
+});
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
